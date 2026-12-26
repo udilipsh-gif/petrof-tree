@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>עץ משפחת — פטרוף</title>
+
+  <!-- Google Fonts: Frank Ruhl Libre (Headings) & Heebo (UI Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF7F2',
+            parchmentSoft: '#F2ECE1',
+            warmBorder: '#E5DCCB',
+            // Branch Colors
+            navyDirect: '#1E2D40',
+            navySoft: '#EEF2F6',
+            winePetroff: '#7A2E3A',
+            wineSoft: '#F9ECEE',
+            oliveAbramson: '#2F6F55',
+            oliveSoft: '#EAF4EF',
+            goldTarshish: '#B0894C',
+            goldSoft: '#FBF4E6',
+            indigoNovardok: '#5B3E85',
+            indigoSoft: '#F3EFFA',
+          },
+          fontFamily: {
+            heading: ['"Frank Ruhl Libre"', 'Georgia', 'serif'],
+            body: ['Heebo', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Heebo', system-ui, sans-serif;
+      background-color: #FAF7F2;
+      color: #1E2D40;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Frank Ruhl Libre', Georgia, serif;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2ECE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBBCA3;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B0894C;
+    }
+
+    /* Tree Vertical Connector */
+    .tree-connector-v {
+      width: 2px;
+      background: linear-gradient(to bottom, #E5DCCB, #B0894C, #E5DCCB);
+    }
+
+    /* Slide-over Drawer (RTL: slides from left) */
+    #side-drawer {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #side-drawer.closed {
+      transform: translateX(-100%);
+    }
+    #side-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #app-shell {
+        display: none !important;
+      }
+      #print-report {
+        display: block !important;
+      }
+      .print-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200/70 selection:text-navyDirect">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-root" class="no-print fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="flex-1 flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-white border-b border-warmBorder shadow-sm sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <!-- Title & Subtitle -->
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-navyDirect text-goldSoft flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-goldTarshish" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-14c-2.5 0-4.5 1.5-5.5 3.5M12 7c2.5 0 4.5 1.5 5.5 3.5M12 13c-3 0-5.5 1.8-7 4M12 13c3 0 5.5 1.8 7 4" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-navyDirect tracking-tight leading-snug">
+                עץ משפחת פטרוף
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                שושלת מתועדת ל-6 דורות אחורה: מיהודה ואורה ליפשיץ ← ד"ר יעקב זאב פטרוף ← דבורה אברמסון ← ר' יהושע זליג תרשיש מקלם ובית נובהרדוק
+              </p>
+            </div>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navyDirect hover:bg-slate-800 text-white text-sm font-medium transition shadow-sm cursor-pointer">
+              <span>+ הוסף בן משפחה</span>
+            </button>
+
+            <button onclick="exportMarkdown()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-goldSoft hover:bg-amber-100 text-goldTarshish border border-goldTarshish/30 text-sm font-semibold transition cursor-pointer">
+              <span>ייצוא Markdown</span>
+            </button>
+
+            <div class="inline-flex rounded-xl border border-warmBorder overflow-hidden bg-white text-xs sm:text-sm">
+              <button onclick="exportJSON()" class="px-3 py-2 font-medium text-navyDirect hover:bg-parchmentSoft border-l border-warmBorder transition cursor-pointer">
+                גיבוי JSON
+              </button>
+              <label class="px-3 py-2 font-medium text-navyDirect hover:bg-parchmentSoft transition cursor-pointer">
+                ייבוא JSON
+                <input type="file" id="json-import" accept=".json" class="hidden" onchange="importJSON(event)" />
+              </label>
+            </div>
+
+            <button onclick="printReport()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-parchmentSoft text-navyDirect border border-warmBorder text-sm font-medium transition cursor-pointer">
+              <span>הדפסה / PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Stats Pills -->
+        <div class="flex flex-wrap items-center gap-2 mt-3.5 text-xs font-medium">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchmentSoft border border-warmBorder text-navyDirect">
+            <span class="w-2 h-2 rounded-full bg-navyDirect"></span>
+            <span>6 דורות מתועדים</span>
+          </span>
+          <span id="stat-total" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-parchmentSoft border border-warmBorder text-navyDirect">
+            <span class="w-2 h-2 rounded-full bg-goldTarshish"></span>
+            <span>טוען דמויות...</span>
+          </span>
+          <span id="stat-verified" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-oliveSoft border border-oliveAbramson/25 text-oliveAbramson">
+            <span class="w-2 h-2 rounded-full bg-oliveAbramson"></span>
+            <span>מאומת במקורות</span>
+          </span>
+          <span id="stat-geni" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>הצלבת Geni – לאימות</span>
+          </span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="no-print flex items-center gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-warmBorder overflow-x-auto">
+          <button onclick="switchTab('tree')" id="tab-btn-tree" class="px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+            🌳 עץ המשפחה
+          </button>
+          <button onclick="switchTab('table')" id="tab-btn-table" class="px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+            📚 טבלת דורות ומקורות
+          </button>
+          <button onclick="switchTab('checklist')" id="tab-btn-checklist" class="px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer flex items-center gap-2">
+            <span>📋 צ'קליסט אימות משפחתי</span>
+            <span id="checklist-tab-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-goldSoft text-goldTarshish font-bold">0/4</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+      <!-- ==================== TAB 1: INTERACTIVE TREE ==================== -->
+      <section id="tab-tree" class="space-y-5">
+
+       
+        <!-- Tree Controls Bar -->
+        <div class="no-print bg-white border border-warmBorder rounded-2xl p-4 shadow-sm space-y-3.5">
+          <div class="flex flex-col lg:flex-row gap-3">
+            <!-- Free-text Search -->
+            <div class="relative flex-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                id="tree-search"
+                oninput="renderTree()"
+                placeholder="חיפוש חופשי בעץ (פטרוף, בר-אילן, דעת יעקב, קולומביה, אברמסון, עין תרשיש, נובהרדוק, קובנה...)"
+                class="w-full pr-11 pl-4 py-2.5 rounded-xl border border-warmBorder bg-parchment focus:bg-white focus:outline-none focus:ring-2 focus:ring-goldTarshish/35 focus:border-goldTarshish text-sm transition"
+              />
+            </div>
+
+            <!-- Direction & Siblings Toggles -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleDirection()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-parchmentSoft hover:bg-goldSoft border border-warmBorder text-xs sm:text-sm font-medium text-navyDirect transition cursor-pointer">
+                <span>↕️</span>
+                <span id="direction-label">מהדור הנוכחי למעלה (1 → 6)</span>
+              </button>
+
+              <button onclick="toggleSiblings()" id="btn-siblings" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer">
+                <span>👥</span>
+                <span id="siblings-label">הצג אחים וענפי צד</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Branch Filter Pills -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-warmBorder/70">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setBranchFilter('all')" data-branch="all" class="branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">הכול</button>
+              <button onclick="setBranchFilter('direct')" data-branch="direct" class="branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">ציר ישיר</button>
+              <button onclick="setBranchFilter('petroff')" data-branch="petroff" class="branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">פטרוף / פיוטרקובסקי</button>
+              <button onclick="setBranchFilter('abramson')" data-branch="abramson" class="branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">אברמסון</button>
+              <button onclick="setBranchFilter('tarshish')" data-branch="tarshish" class="branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">תרשיש מקלם</button>
+              <button onclick="setBranchFilter('novardok')" data-branch="novardok" class="branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">זיו-הורוביץ / נובהרדוק</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-oliveAbramson"></span> מאומת במקורות</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> הצלבת Geni – לאימות</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tree Canvas -->
+        <div id="tree-canvas" class="pb-10">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: GENERATIONS & SOURCES TABLE ==================== -->
+      <section id="tab-table" class="hidden space-y-4">
+        <div class="bg-white border border-warmBorder rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <input
+              type="text"
+              id="table-search"
+              oninput="renderTable()"
+              placeholder="סינון טבלה לפי שם, דור, ענף או מקור..."
+              class="w-full px-4 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white focus:outline-none focus:ring-2 focus:ring-goldTarshish/35 text-sm"
+            />
+          </div>
+          <div id="table-count" class="text-xs font-semibold text-slate-500"></div>
+        </div>
+
+        <div class="bg-white border border-warmBorder rounded-2xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-parchmentSoft/90 border-b border-warmBorder text-xs text-navyDirect font-bold">
+                <tr>
+                  <th class="px-4 py-3 whitespace-nowrap">דור</th>
+                  <th class="px-4 py-3">שם</th>
+                  <th class="px-4 py-3">ענף</th>
+                  <th class="px-4 py-3">שנים ומקום</th>
+                  <th class="px-4 py-3">סטטוס</th>
+                  <th class="px-4 py-3">מקורות ישירים</th>
+                </tr>
+              </thead>
+              <tbody id="table-body" class="divide-y divide-warmBorder/70">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: FAMILY VERIFICATION CHECKLIST ==================== -->
+      <section id="tab-checklist" class="hidden space-y-5">
+        <div class="bg-white border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-warmBorder">
+            <div>
+              <h2 class="text-xl font-bold text-navyDirect flex items-center gap-2">
+                <span>📋</span>
+                <span>צ'קליסט אימות משפחתי (4 נקודות ממוקדות)</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                כל סימון V והערה נשמרים אוטומטית בדפדפן שלך (localStorage).
+              </p>
+            </div>
+            <div class="shrink-0">
+              <div id="checklist-summary" class="text-xs font-bold text-navyDirect text-left">0 מתוך 4 הושלמו</div>
+              <div class="w-40 h-2 bg-parchmentSoft rounded-full overflow-hidden mt-1 border border-warmBorder">
+                <div id="checklist-bar" class="h-full bg-oliveAbramson transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="checklist-list" class="mt-4 space-y-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print border-t border-warmBorder bg-white py-4 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span>ארכיון צד האם — פטרוף, אברמסון, תרשיש ונובהרדוק • כל העריכות נשמרות מקומית בדפדפן.</span>
+        <button onclick="openResetModal()" class="text-slate-400 hover:text-winePetroff underline transition cursor-pointer">
+          איפוס לנתוני המקור
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== SLIDE-OVER SIDE DRAWER ==================== -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="no-print fixed inset-0 bg-navyDirect/40 backdrop-blur-[1px] z-40 hidden"></div>
+  <aside id="side-drawer" class="no-print fixed top-0 left-0 h-full w-full sm:w-[480px] md:w-[540px] bg-white border-r border-warmBorder shadow-2xl z-50 closed flex flex-col">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-warmBorder bg-parchmentSoft/60">
+      <div class="flex items-center gap-2">
+        <span id="drawer-gen-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-navyDirect text-white"></span>
+        <span id="drawer-branch-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full border"></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="drawer-edit-btn" onclick="toggleEditMode()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-goldSoft text-navyDirect border border-warmBorder text-xs font-semibold transition cursor-pointer">
+          ✏️ ערוך פרטים
+        </button>
+        <button onclick="closeDrawer()" class="p-2 rounded-xl hover:bg-warmBorder/50 text-slate-600 transition cursor-pointer" aria-label="סגור">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-5 sm:p-6">
+      <!-- Dynamic View / Edit Content -->
+    </div>
+  </aside>
+
+  <!-- ==================== ADD MEMBER MODAL ==================== -->
+  <div id="add-modal" class="no-print fixed inset-0 bg-navyDirect/50 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-warmBorder shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-warmBorder bg-parchmentSoft/60">
+        <h3 class="text-lg font-bold text-navyDirect">הוספת בן משפחה חדש לעץ</h3>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <form id="add-form" onsubmit="handleAddMember(event)" class="p-5 space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-navyDirect mb-1">שם בעברית *</label>
+            <input type="text" id="add-name" required placeholder="למשל: דוד פטרוף" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+          </div>
+          <div>
+            <label class="block font-semibold text-navyDirect mb-1">שם באנגלית (אופציונלי)</label>
+            <input type="text" id="add-en" placeholder="David Petroff" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-navyDirect mb-1">דור (1–8) *</label>
+            <input type="number" id="add-gen" min="1" max="8" value="4" required class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+          </div>
+          <div>
+            <label class="block font-semibold text-navyDirect mb-1">ענף *</label>
+            <select id="add-branch" class="w-full px-3 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white">
+              <option value="direct">ציר ישיר</option>
+              <option value="petroff">פטרוף / פיוטרקובסקי</option>
+              <option value="abramson">אברמסון</option>
+              <option value="tarshish">תרשיש מקלם</option>
+              <option value="novardok">זיו-הורוביץ / נובהרדוק</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-navyDirect mb-1">סטטוס *</label>
+            <select id="add-status" class="w-full px-3 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white">
+              <option value="verified">מאומת במקורות</option>
+              <option value="geni_verify">הצלבת Geni – לאימות</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-navyDirect mb-1">שנים</label>
+            <input type="text" id="add-years" placeholder="למשל: 1920–1995" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+          </div>
+          <div>
+            <label class="block font-semibold text-navyDirect mb-1">מקום</label>
+            <input type="text" id="add-location" placeholder="למשל: ירושלים / ניו יורק" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-navyDirect mb-1">קשרים משפחתיים</label>
+          <input type="text" id="add-relations" placeholder="בן/בת של..., נשוי/ה ל..." class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+        </div>
+        <div>
+          <label class="block font-semibold text-navyDirect mb-1">ביוגרפיה והערות</label>
+          <textarea id="add-bio" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-warmBorder">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-warmBorder text-slate-600 hover:bg-parchmentSoft font-medium cursor-pointer">ביטול</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navyDirect hover:bg-slate-800 text-white font-semibold shadow-sm cursor-pointer">שמור בעץ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== INLINE RESET CONFIRM MODAL ==================== -->
+  <div id="reset-modal" class="no-print fixed inset-0 bg-navyDirect/50 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-warmBorder shadow-2xl max-w-md w-full p-5 space-y-4">
+      <h3 class="text-lg font-bold text-navyDirect">לאפס את הנתונים לגרסת המקור?</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        פעולה זו תחזיר את העץ והצ'קליסט לנתוני הבסיס ותמחק עריכות מקומיות שנשמרו בדפדפן. מומלץ להוריד קודם גיבוי JSON.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-warmBorder text-slate-600 hover:bg-parchmentSoft text-sm font-medium cursor-pointer">ביטול</button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-winePetroff hover:bg-red-900 text-white text-sm font-semibold cursor-pointer">כן, אפס לנתוני המקור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINT-ONLY REPORT ==================== -->
+  <div id="print-report" class="hidden p-6 max-w-4xl mx-auto"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED DATASET (STRICTLY THROUGH ORA -> UP TO GEN 6)
+    // =========================================================================
+    const INITIAL_PEOPLE = [
+      // --- GENERATION 1 ---
+      {
+        id: 'p-yehuda',
+        generation: 1,
+        branch: 'direct',
+        name: 'יהודה ליפשיץ',
+        englishName: 'Yehuda Lipschitz',
+        status: 'verified',
+        years: 'יליד 1993',
+        location: 'ישראל',
+        spouse: 'יעל ליפשיץ',
+        relations: 'נקודת המוצא של העץ • בנה של אורה ליפשיץ (לבית פטרוף)',
+        books: [],
+        bio: 'הדור הנוכחי ונקודת המוצא של עץ צד האם.',
+        siblings: [],
+        children: [],
+        coupleGroup: '',
+        isSideBranch: false,
+        isCustom: false,
+        sources: []
+      },
+
+      // --- GENERATION 2 ---
+      {
+        id: 'p-ora',
+        generation: 2,
+        branch: 'direct',
+        name: 'אורה ליפשיץ (לבית פטרוף)',
+        englishName: 'Ora Lipschitz (née Petroff)',
+        status: 'verified',
+        years: 'עלתה ארצה עם הוריה סביב 1969–1970',
+        location: 'ארה"ב ← ישראל',
+        spouse: 'אברהם ליפשיץ',
+        relations: 'אמו של יהודה • בתם של הרב ד"ר יעקב זאב פטרוף ודבורה פטרוף (לבית אברמסון)',
+        books: [],
+        bio: 'דרכה מתחברים שני הענפים המרכזיים של צד האם: ענף פטרוף/פיוטרקובסקי (מצד אביה) וענף אברמסון–תרשיש–נובהרדוק (מצד אמה).',
+        siblings: [],
+        children: ['יהודה ליפשיץ (יליד 1993)'],
+        coupleGroup: '',
+        isSideBranch: false,
+        isCustom: false,
+        sources: []
+      },
+
+      // --- GENERATION 3 ---
+      {
+        id: 'p-yaakov',
+        generation: 3,
+        branch: 'petroff',
+        name: 'הרב ד"ר יעקב זאב פטרוף',
+        englishName: 'Rabbi Dr. Jacob Wolf Petroff',
+        status: 'verified',
+        years: 'יליד 9.9.1931 (טורונטו, לפי הצלבת Geni – לאימות) – נפטר סביב 2010–2012',
+        location: 'טורונטו / ניו יורק ← ישראל (1969–1970)',
+        spouse: 'דבורה פטרוף (לבית אברמסון)',
+        relations: 'אבי האם • מוסמך ישיבה אוניברסיטי (תלמיד הגרי"ד סולובייצ\'יק), ד"ר מקולומביה (1966), מרצה בכיר בבר-אילן',
+        books: [
+          'הלכות דעות להרמב"ם עם ביאור, מקורות והערות "דעת יעקב"',
+          'Classical Studies in Honor of David Sohlberg (עורך שותף, בר-אילן 1996)',
+          'Medea: A Study in the Development of a Myth (Ph.D., Columbia 1966)'
+        ],
+        bio: '• סמיכת רבנות מישיבה אוניברסיטי (RIETS), מתלמידי הגרי"ד סולובייצ\'יק; מופיע ברשימת בוגרי הרבנות בגיליון Chavrusa מאייר תשכ"א (אפריל 1961).\n• דוקטורט (Ph.D.) בלימודים קלאסיים מאוניברסיטת קולומביה בניו יורק (1966) על "Medea: A Study in the Development of a Myth".\n• עלה לישראל מארה"ב בסביבות 1969–1970 והתמנה למרצה בכיר לשפות קלאסיות באוניברסיטת בר-אילן (דווח בעיתון "הצופה" ב-2.6.1969).\n• עורך שותף של Classical Studies in Honor of David Sohlberg (הוצאת בר-אילן, 1996, יחד עם רנון קצוף ודוד שפס) וכותב ערכים ב-Encyclopaedia Judaica.\n• מחבר הספר התורני "הלכות דעות להרמב"ם עם ביאור, מקורות והערות \'דעת יעקב\'" (בעריכת יחזקאל וישראל מנחם פטרוף).\n• הערת הצלבה: בעץ משפחת גליס (GenoPro) מופיעים יחזקאל וישראל מנחם פטרוף לצד שמות המשמרים את שמות האבות מכל הענפים (יהודה זליג מאיר, אברהם דב, מרים יענטע).',
+        siblings: [],
+        children: ['אורה ליפשיץ (לבית פטרוף)'],
+        coupleGroup: 'g3-main',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'ארכיון YUTorah — גיליון Chavrusa (אייר תשכ"א / אפריל 1961)', url: 'https://download.yutorah.org/1961/1053/755526/chavrusa-magazine-iyar-5721--april-1961.pdf' },
+          { title: 'ארכיון ישיבה אוניברסיטי (YU Repository)', url: 'https://repository.yu.edu/bitstreams/f3dde576-079c-4fa1-b216-4f7b311c0d49/download' },
+          { title: 'עיתון "הצופה" (2.6.1969) — מינוי בבר-אילן (הספרייה הלאומית)', url: 'https://www.nli.org.il/en/newspapers/?a=d&d=hzh19690602-01.2.70&l=en' },
+          { title: 'הספרייה הלאומית — ספר "דעת יעקב" על הלכות דעות', url: 'https://www.nli.org.il/he/books/NNL_ALEPH990044029660205171/NLI' },
+          { title: 'קטלוג אוניברסיטת בר-אילן — Classical Studies (1996)', url: 'https://cris.biu.ac.il/en/publications/classical-studies-in-honor-of-david-sohlberg/' },
+          { title: 'Encyclopaedia Judaica כרך 1 — רשימת כותבים', url: 'http://www.jevzajcg.me/enciklopedia/Encyclopaedia%20Judaica,%20v.%2001%20%28Aa-Alp%29.pdf' },
+          { title: 'אזכור עבודת הדוקטורט (קולומביה 1966) ב-Biblioteka Nauki', url: 'https://bibliotekanauki.pl/articles/16021082.pdf' },
+          { title: 'עץ משפחת גליס (GenoPro) — הצלבת שמות הענפים', url: 'https://familytrees.genopro.com/eu7/gellis/ind00274.htm' }
+        ]
+      },
+      {
+        id: 'p-devora',
+        generation: 3,
+        branch: 'abramson',
+        name: 'דבורה פטרוף (לבית אברמסון)',
+        englishName: 'Devora Petroff (née Abramson)',
+        status: 'verified',
+        years: 'עלתה לישראל מארה"ב סביב 1969–1970 (שנים מדויקות לאימות)',
+        location: 'ארה"ב ← ישראל',
+        spouse: 'הרב ד"ר יעקב זאב פטרוף',
+        relations: 'אם האם • בתם של הרב אברהם דוב אברמסון וחנה פעשא (לבית תרשיש)',
+        books: [],
+        bio: 'רעייתו של הרב ד"ר יעקב זאב פטרוף, בתם של הרב אברהם דוב וחנה פעשא אברמסון. עלתה לישראל מארה"ב בסביבות 1969–1970. מתועדת ב"אישי ישראל" לצד אחיותיה תמר וציונה.',
+        siblings: [
+          { name: 'תמר זקס', details: 'נישאה לר\' יעקב זקס.' },
+          { name: 'ציונה בן-נון', details: 'נישאה לר\' דב יושע בן-נון.' }
+        ],
+        children: ['אורה ליפשיץ (לבית פטרוף)'],
+        coupleGroup: 'g3-main',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'אישי ישראל — רבי זליג תרשיש (מציין את דבורה, תמר וציונה)', url: 'https://isheiisrael.wordpress.com/2024/08/13/%D7%A8%D7%91%D7%99-%D7%96%D7%9C%D7%99%D7%92-%D7%AA%D7%A8%D7%A9%D7%99%D7%A9/' }
+        ]
+      },
+
+      // --- GENERATION 4 ---
+      {
+        id: 'p-avraham-meir',
+        generation: 4,
+        branch: 'petroff',
+        name: 'אברהם מאיר פטרוף',
+        englishName: 'Abraham Meyer Meir Petroff',
+        status: 'geni_verify',
+        years: '1896 (קילצה, פולין) – 14.8.1946 (טורונטו, קנדה)',
+        location: 'קילצה, פולין ← טורונטו, קנדה (קבור ב-Roselawn Avenue Cemetery)',
+        spouse: 'חנה איטא (Yetta / Chana Ita) לבית גרפינקל',
+        relations: 'אביו של ד"ר יעקב זאב פטרוף (לפי הצלבת Geni – לאימות משפחתי)',
+        books: [],
+        bio: 'נולד ב-1896 בקילצה שבפולין, בנם של ישראל חנוך פיוטרקובסקי (פטרוף) ולאה לבית גרפינקל. היגר לטורונטו שבקנדה ונפטר ב-14.8.1946; קבור בבית העלמין Roselawn Avenue בטורונטו.',
+        siblings: [
+          { name: 'אבנר, הנרי, פול נתן, יהודה/לואיס, הלן הונסט, איזידור ועוד', details: 'כ-10 ילדים לישראל חנוך ולאה פיוטרקובסקי/פטרוף (לפי Geni).' }
+        ],
+        children: ['הרב ד"ר יעקב זאב פטרוף (1931–~2011)'],
+        coupleGroup: 'g4-petroff',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — Abraham Meyer Meir Petroff', url: 'https://www.geni.com/people/Abraham-Meyer-Petroff/6000000092885012856' }
+        ]
+      },
+      {
+        id: 'p-chana-ita',
+        generation: 4,
+        branch: 'petroff',
+        name: 'חנה איטא פטרוף (לבית גרפינקל)',
+        englishName: 'Yetta / Chana Ita Petroff (née Garfinkel)',
+        status: 'geni_verify',
+        years: 'המאה ה-20',
+        location: 'טורונטו, קנדה',
+        spouse: 'אברהם מאיר פטרוף (1896–1946)',
+        relations: 'רעייתו של אברהם מאיר פטרוף ואמו של ד"ר יעקב זאב פטרוף (לפי הצלבת Geni)',
+        books: [],
+        bio: 'רעייתו של אברהם מאיר פטרוף לפי הצלבת Geni — יש לאמת במשפחה.',
+        siblings: [],
+        children: ['הרב ד"ר יעקב זאב פטרוף'],
+        coupleGroup: 'g4-petroff',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — Abraham Meyer Meir Petroff', url: 'https://www.geni.com/people/Abraham-Meyer-Petroff/6000000092885012856' }
+        ]
+      },
+      {
+        id: 'p-avraham-dov',
+        generation: 4,
+        branch: 'abramson',
+        name: 'הרב אברהם דוב אברמסון',
+        englishName: 'Rabbi Avraham Dov Abramson',
+        status: 'verified',
+        years: 'נפטר ה\'תשל"ז (1977)',
+        location: 'נובהרדוק ← תל אביב ← ארה"ב (1939) ← ישראל',
+        spouse: 'חנה פעשא אברמסון (לבית תרשיש)',
+        relations: 'אביה של דבורה פטרוף • תלמיד ישיבת נובהרדוק וישיבת "בית יוסף" בתל אביב',
+        books: [],
+        bio: 'תלמיד ישיבת נובהרדוק שהמשיך את לימודיו בישיבת "בית יוסף" בתל אביב. נישא לחנה פעשא לבית תרשיש, ירדו לארה"ב בתרצ"ט (1939), ובהמשך שבו לישראל בעקבות ילדיהם.',
+        siblings: [],
+        children: ['דבורה פטרוף', 'תמר זקס', 'ציונה בן-נון'],
+        coupleGroup: 'g4-abramson',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'אישי ישראל — רבי זליג תרשיש', url: 'https://isheiisrael.wordpress.com/2024/08/13/%D7%A8%D7%91%D7%99-%D7%96%D7%9C%D7%99%D7%92-%D7%AA%D7%A8%D7%A9%D7%99%D7%A9/' }
+        ]
+      },
+      {
+        id: 'p-chana-pesha',
+        generation: 4,
+        branch: 'abramson',
+        name: 'חנה פעשא אברמסון (לבית תרשיש)',
+        englishName: 'Chana Pesha Abramson (née Tarshish)',
+        status: 'verified',
+        years: 'נפטרה ה\'תשנ"ח (1998)',
+        location: 'קלם/ליטא ← ארץ ישראל ← ארה"ב (1939) ← ישראל',
+        spouse: 'הרב אברהם דוב אברמסון (נפטר תשל"ז / 1977)',
+        relations: 'אמה של דבורה • בתו של רבי יהושע זליג תרשיש ומרים יענטע זיו-הורוביץ • בת-דודה ראשונה של הרב חיים שמואלביץ',
+        books: [],
+        bio: 'בתו של רבי יהושע זליג תרשיש מקלם ומרים יענטע לבית זיו-הורוביץ. עלתה בבחרותה לארץ ישראל, נישאה לרב אברהם דוב אברמסון, ירדו לארה"ב בתרצ"ט (1939) ובהמשך שבו לישראל. בת-דודה ראשונה של הרב חיים שמואלביץ, ראש ישיבת מיר (נכד הסבא מנובהרדוק).',
+        siblings: [
+          { name: 'אברהם הלוי תרשיש', details: 'יליד 1884.' },
+          { name: 'ישראל תרשיש', details: '1892–1942, נספה בשואה; אשתו גיטל; בנו הרב עזריאל תרשיש (יליד 1916).', url: 'https://www.geni.com/people/Yisrael-Tarshish/6000000075429412953' },
+          { name: 'הרב פרץ הלל תרשיש', details: '1892 – תשי"ד / 1954, ירושלים; נכה ומרותק לכיסאו, עסק בחידושי תורה כל ימיו.' },
+          { name: 'הרב אליעזר יהודה לייב תרשיש', details: 'יליד 1900, קובנה; רב בגרמניה, נמלט לאנגליה ולארה"ב, דיין בקהילת הרב ברויאר בוושינגטון הייטס, ניו יורק.' },
+          { name: 'שרה (מיני) ראפייקו (Rapeiko)', details: 'ילידת 1906.' },
+          { name: 'משה צבי תרשיש', details: 'נפטר ט\' בסיוון תשמ"ד / 1984; קבור בהר הזיתים.' },
+          { name: 'בתיה גרבר', details: 'נישאה להרב אפרים מיכאל גרבר, רבה של ארזווילקי, חבר מכון הרי פישל ומחבר "הגיון התלמוד" (נפטר תש"ד בבני ברק).' },
+          { name: 'לאה מלכה אבלסון', details: 'נישאה להרב יעקב אבלסון, רבה של לאצקאווע (נספה בשואה).' },
+          { name: 'זלמן תרשיש', details: 'אח נוסף במשפחת תרשיש.' }
+        ],
+        children: ['דבורה פטרוף', 'תמר זקס', 'ציונה בן-נון'],
+        coupleGroup: 'g4-abramson',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'אישי ישראל — רבי זליג תרשיש', url: 'https://isheiisrael.wordpress.com/2024/08/13/%D7%A8%D7%91%D7%99-%D7%96%D7%9C%D7%99%D7%92-%D7%AA%D7%A8%D7%A9%D7%99%D7%A9/' },
+          { title: 'ויקיפדיה — יהושע זליג תרשיש', url: 'https://he.wikipedia.org/wiki/%D7%99%D7%94%D7%95%D7%A9%D7%A2_%D7%96%D7%9C%D7%99%D7%92_%D7%AA%D7%A8%D7%A9%D7%99%D7%A9' },
+          { title: 'Geni — Chana Pesha Abramson', url: 'https://www.geni.com/people/Chana-Abramson/6000000205214714865' }
+        ]
+      },
+
+      // --- GENERATION 5 ---
+      {
+        id: 'p-israel-henoch',
+        generation: 5,
+        branch: 'petroff',
+        name: 'ישראל חנוך פיוטרקובסקי (פטרוף)',
+        englishName: 'Izrael Henoch Piotrkowski (Petroff)',
+        status: 'geni_verify',
+        years: 'סוף המאה ה-19 – המאה ה-20',
+        location: 'פולין (קילצה)',
+        spouse: 'לאה (Laja / Lilly) לבית גרפינקל (1873–1962)',
+        relations: 'אביו של אברהם מאיר פטרוף (לפי הצלבת Geni – לאימות)',
+        books: [],
+        bio: 'אבי משפחת פיוטרקובסקי/פטרוף לפי עץ Geni. לו ולרעייתו לאה היו כ-10 ילדים.',
+        siblings: [],
+        children: ['אברהם מאיר פטרוף (1896–1946)', 'אבנר, הנרי, פול נתן, יהודה/לואיס, הלן הונסט, איזידור ועוד'],
+        coupleGroup: 'g5-petroff',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — Leah Lilly Petroff', url: 'https://www.geni.com/people/Leah-Petroff/6000000004107719810' }
+        ]
+      },
+      {
+        id: 'p-laja-garfinkel',
+        generation: 5,
+        branch: 'petroff',
+        name: 'לאה (Laja / Lilly) פטרוף (לבית גרפינקל)',
+        englishName: 'Laja / Lilly Petroff (née Garfinkel)',
+        status: 'geni_verify',
+        years: '1873–1962',
+        location: 'פולין ← קנדה',
+        spouse: 'ישראל חנוך פיוטרקובסקי (פטרוף)',
+        relations: 'אמו של אברהם מאיר פטרוף (לפי הצלבת Geni – לאימות)',
+        books: [],
+        bio: 'אם ל-10 ילדים (בהם אברהם מאיר, אבנר, הנרי, פול נתן, יהודה/לואיס, הלן הונסט ואיזידור).',
+        siblings: [],
+        children: ['אברהם מאיר פטרוף (1896–1946)', 'כ-9 אחים ואחיות נוספים'],
+        coupleGroup: 'g5-petroff',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — Leah Lilly Petroff', url: 'https://www.geni.com/people/Leah-Petroff/6000000004107719810' }
+        ]
+      },
+      {
+        id: 'p-zelig-tarshish',
+        generation: 5,
+        branch: 'tarshish',
+        name: 'הרב יהושע זליג תרשיש סג"ל מקלם ("ר\' זעליג\'ל קֶלְמֶר")',
+        englishName: 'Rabbi Yehoshua Zelig Tarshish (R\' Zelig Kelmer)',
+        status: 'verified',
+        years: '~1854/1862 (קובנה) – ט"ז בתשרי ת"ש / 29.9.1939 (ירושלים)',
+        location: 'קובנה ← קורטוביאן / קלם ← ירושלים (שכונת אחווה; קבור בהר הזיתים)',
+        spouse: 'מרים יענטע תרשיש (לבית זיו-הורוביץ)',
+        relations: 'אביה של חנה פעשא • "הצדיק מקלם" • גיסו של "הסבא מנובהרדוק" • מחבר "עין תרשיש"',
+        books: ['עין תרשיש — חלק א\' (קובנה תרצ"ב)', 'עין תרשיש — חלק ב\' (ירושלים תרצ"ז)', 'עין תרשיש — חלק ג\' (ירושלים תרצ"ח)'],
+        bio: 'רב, ראש ישיבה, למדן ודרשן ליטאי שנודע בכל ליטא כ"הצדיק מקלם" ופרוש מופלג. גיסו של "הסבא מנובהרדוק" (רבי יוסף יוזל הורוביץ), שבחר בו לחתן עבור אחותו היתומה מרים יענטע ומינה אותו למלא את מקום חמיו ברבנות קורטוביאן. עלה לארץ ישראל בתרצ"ג (1933) והתגורר בשכונת אחווה בירושלים. נפטר בט"ז בתשרי ת"ש ונקבר בהר הזיתים.',
+        siblings: [],
+        children: ['חנה פעשא אברמסון + 9 אחים ואחיות נוספים'],
+        coupleGroup: 'g5-tarshish',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'ויקיפדיה — יהושע זליג תרשיש', url: 'https://he.wikipedia.org/wiki/%D7%99%D7%94%D7%95%D7%A9%D7%A2_%D7%96%D7%9C%D7%99%D7%92_%D7%AA%D7%A8%D7%A9%D7%99%D7%A9' },
+          { title: 'אישי ישראל — רבי זליג תרשיש', url: 'https://isheiisrael.wordpress.com/2024/08/13/%D7%A8%D7%91%D7%99-%D7%96%D7%9C%D7%99%D7%92-%D7%AA%D7%A8%D7%A9%D7%99%D7%A9/' },
+          { title: 'Geni — R\' Zelig Kelmer', url: 'https://www.geni.com/people/R-Zelig-Kelmer/6000000074516867825' }
+        ]
+      },
+      {
+        id: 'p-miriam-yente',
+        generation: 5,
+        branch: 'novardok',
+        name: 'מרים יענטע תרשיש (לבית זיו-הורוביץ)',
+        englishName: 'Miriam Yente Tarshish (née Ziv-Horowitz)',
+        status: 'verified',
+        years: 'סוף המאה ה-19 – המאה ה-20',
+        location: 'קורטוביאן / קלם, ליטא ← ארץ ישראל',
+        spouse: 'הרב יהושע זליג תרשיש סג"ל מקלם',
+        relations: 'אמה של חנה פעשא • אחותו של "הסבא מנובהרדוק" • בתו של הרב שלמה זלמן זיו-הורוביץ',
+        books: [],
+        bio: 'בתו של רבי שלמה זלמן זיו-הורוביץ, אב"ד קורטוביאן, ואחותו של "הסבא מנובהרדוק" (רבי יוסף יוזל הורוביץ), אשר בחר עבורה לאחר פטירת אביה את רבי יהושע זליג תרשיש כחתן.',
+        siblings: [
+          { name: 'הרב יוסף יוזל הורוביץ — "הסבא מנובהרדוק" (1850–1919)', details: 'מייסד תנועת נובהרדוק ורשת ישיבות "בית יוסף".', url: 'https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%A1%D7%A3_%D7%99%D7%95%D7%96%D7%9C_%D7%94%D7%95%D7%A8%D7%95%D7%91%D7%99%D7%A5' }
+        ],
+        children: ['חנה פעשא אברמסון + 9 אחים ואחיות נוספים'],
+        coupleGroup: 'g5-tarshish',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — Miriam Tarshish (Ziv-Horowitz)', url: 'https://www.geni.com/people/Miriam-Tarshish/6000000075060628864' }
+        ]
+      },
+      {
+        id: 'p-saba-novardok',
+        generation: 5,
+        branch: 'novardok',
+        name: 'הרב יוסף יוזל הורוביץ — "הסבא מנובהרדוק"',
+        englishName: 'Rabbi Yosef Yoizel Horowitz (The Alter of Novardok)',
+        status: 'verified',
+        years: '1850–1919',
+        location: 'ליטא / נובהרדוק',
+        spouse: '',
+        relations: 'אחיה של מרים יענטע • גיסו של רבי יהושע זליג תרשיש • סבו של הרב חיים שמואלביץ',
+        books: ['מדרגת האדם'],
+        bio: 'תלמיד רבי ישראל מסלנט ומייסד תנועת המוסר של נובהרדוק ורשת ישיבות "בית יוסף". גיסו של רבי יהושע זליג תרשיש מקלם. נכדו הוא הרב חיים שמואלביץ, ראש ישיבת מיר (בן-דודה ראשון של חנה פעשא אברמסון).',
+        siblings: [{ name: 'מרים יענטע תרשיש (לבית זיו-הורוביץ)', details: 'אחותו.' }],
+        children: [],
+        coupleGroup: '',
+        isSideBranch: true,
+        isCustom: false,
+        sources: [
+          { title: 'ויקיפדיה — יוסף יוזל הורוביץ (הסבא מנובהרדוק)', url: 'https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%A1%D7%A3_%D7%99%D7%95%D7%96%D7%9C_%D7%94%D7%95%D7%A8%D7%95%D7%91%D7%99%D7%A5' },
+          { title: 'מאמר הרב י. ל. נעקריטש באתר "דעת"', url: 'https://www.daat.ac.il/daat/chinuch/mosdot/novredok-2.htm' }
+        ]
+      },
+
+      // --- GENERATION 6 ---
+      {
+        id: 'p-yeshaya-binush',
+        generation: 6,
+        branch: 'tarshish',
+        name: 'הרב ישעיה בינוש הלוי תרשיש',
+        englishName: 'Rabbi Yeshaya Binush HaLevi Tarshish',
+        status: 'verified',
+        years: 'המאה ה-19',
+        location: 'קובנה, ליטא',
+        spouse: 'לאה לבית וייסגל',
+        relations: 'אביו של הרב יהושע זליג תרשיש מקלם',
+        books: [],
+        bio: 'אביו של רבי יהושע זליג תרשיש סג"ל מקובנה.',
+        siblings: [],
+        children: ['הרב יהושע זליג תרשיש סג"ל מקלם'],
+        coupleGroup: 'g6-tarshish',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — R\' Zelig Kelmer', url: 'https://www.geni.com/people/R-Zelig-Kelmer/6000000074516867825' }
+        ]
+      },
+      {
+        id: 'p-leah-weissgal',
+        generation: 6,
+        branch: 'tarshish',
+        name: 'לאה תרשיש (לבית וייסגל)',
+        englishName: 'Leah Tarshish (née Weissgal)',
+        status: 'verified',
+        years: 'המאה ה-19',
+        location: 'קובנה, ליטא',
+        spouse: 'הרב ישעיה בינוש הלוי תרשיש',
+        relations: 'אמו של הרב יהושע זליג תרשיש מקלם',
+        books: [],
+        bio: 'רעייתו של הרב ישעיה בינוש הלוי תרשיש מקובנה.',
+        siblings: [],
+        children: ['הרב יהושע זליג תרשיש סג"ל מקלם'],
+        coupleGroup: 'g6-tarshish',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — R\' Zelig Kelmer', url: 'https://www.geni.com/people/R-Zelig-Kelmer/6000000074516867825' }
+        ]
+      },
+      {
+        id: 'p-shlomo-zalman',
+        generation: 6,
+        branch: 'novardok',
+        name: 'הרב שלמה זלמן זיו-הורוביץ',
+        englishName: 'Rabbi Shlomo Zalman Ziv-Horowitz',
+        status: 'verified',
+        years: 'נפטר תרמ"א (1881)',
+        location: 'קורטוביאן, ליטא',
+        spouse: 'לסא (Lessa) זיו-הורוביץ',
+        relations: 'אב"ד קורטוביאן • אביהם של מרים יענטע והסבא מנובהרדוק',
+        books: [],
+        bio: 'רבה (אב"ד) של קורטוביאן בליטא. לאחר פטירתו בתרמ"א (1881), מילא חתנו רבי יהושע זליג תרשיש את מקומו ברבנות.',
+        siblings: [],
+        children: ['מרים יענטע תרשיש', 'הרב יוסף יוזל הורוביץ ("הסבא מנובהרדוק")'],
+        coupleGroup: 'g6-novardok',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'ויקיפדיה — יוסף יוזל הורוביץ', url: 'https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%A1%D7%A3_%D7%99%D7%95%D7%96%D7%9C_%D7%94%D7%95%D7%A8%D7%95%D7%91%D7%99%D7%A5' },
+          { title: 'Geni — Miriam Tarshish', url: 'https://www.geni.com/people/Miriam-Tarshish/6000000075060628864' }
+        ]
+      },
+      {
+        id: 'p-lessa',
+        generation: 6,
+        branch: 'novardok',
+        name: 'לסא (Lessa) זיו-הורוביץ',
+        englishName: 'Lessa Ziv-Horowitz',
+        status: 'verified',
+        years: 'המאה ה-19',
+        location: 'קורטוביאן, ליטא',
+        spouse: 'הרב שלמה זלמן זיו-הורוביץ (נפטר תרמ"א / 1881)',
+        relations: 'רעיית אב"ד קורטוביאן • אמם של מרים יענטע והסבא מנובהרדוק',
+        books: [],
+        bio: 'רעייתו של הרב שלמה זלמן זיו-הורוביץ, אב"ד קורטוביאן.',
+        siblings: [],
+        children: ['מרים יענטע תרשיש', 'הרב יוסף יוזל הורוביץ ("הסבא מנובהרדוק")'],
+        coupleGroup: 'g6-novardok',
+        isSideBranch: false,
+        isCustom: false,
+        sources: [
+          { title: 'Geni — Miriam Tarshish', url: 'https://www.geni.com/people/Miriam-Tarshish/6000000075060628864' }
+        ]
+      }
+    ];
+
+    // Exact 4 Focused Family Verification Checklist Items
+    const INITIAL_CHECKLIST = [
+      {
+        id: 'chk-1',
+        title: 'תאריך פטירה מדויק של ד"ר יעקב זאב פטרוף',
+        guidance: 'להשלים את התאריך העברי והלועזי המדויק (סביב 2010–2012) ומיקום הקבורה.',
+        done: false,
+        note: ''
+      },
+      {
+        id: 'chk-2',
+        title: 'אימות לידתו בטורונטו (1931) והוריו אברהם מאיר פטרוף וחנה איטא גרפינקל',
+        guidance: 'לוודא מול אורה שסבך אכן נולד בטורונטו ב-9.9.1931 וששם אביו היה אברהם מאיר פטרוף (נפטר 1946) ושם אמו חנה איטא לבית גרפינקל.',
+        done: false,
+        note: ''
+      },
+      {
+        id: 'chk-3',
+        title: 'שנות לידה ופטירה מדויקות של דבורה לבית אברמסון',
+        guidance: 'להשלים את תאריכי הלידה והפטירה (אם נפטרה) של דבורה פטרוף לבית אברמסון.',
+        done: false,
+        note: ''
+      },
+      {
+        id: 'chk-4',
+        title: 'שמות הורי הרב אברהם דוב אברמסון ומיקום קבורתם',
+        guidance: 'לברר את שמות הוריו של הרב אברהם דוב אברמסון (נפטר תשל"ז / 1977) ומיקום קבורתם של הרב אברהם דוב וחנה פעשא אברמסון.',
+        done: false,
+        note: ''
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE
+    // =========================================================================
+    const KEYS = {
+      PEOPLE: 'maternal_petroff_tarshish_people_v3',
+      CHECKLIST: 'maternal_petroff_tarshish_checklist_v3',
+      BANNER: 'maternal_petroff_tarshish_banner_v3'
+    };
+
+    const state = {
+      people: [],
+      checklist: [],
+      activeTab: 'tree',
+      direction: 'asc', // 'asc' = 1 -> 6, 'desc' = 6 -> 1
+      showSiblings: true,
+      branchFilter: 'all',
+      selectedId: null,
+      editMode: false,
+      confirmDeleteId: null
+    };
+
+    function loadState() {
+      try {
+        const p = localStorage.getItem(KEYS.PEOPLE);
+        state.people = p ? JSON.parse(p) : structuredClone(INITIAL_PEOPLE);
+      } catch {
+        state.people = structuredClone(INITIAL_PEOPLE);
+      }
+      try {
+        const c = localStorage.getItem(KEYS.CHECKLIST);
+        state.checklist = c ? JSON.parse(c) : structuredClone(INITIAL_CHECKLIST);
+      } catch {
+        state.checklist = structuredClone(INITIAL_CHECKLIST);
+      }
+      try {
+        if (localStorage.getItem(KEYS.BANNER) === 'dismissed') {
+          const b = document.getElementById('mystery-banner');
+          if (b) b.classList.add('hidden');
+        }
+      } catch {}
+    }
+
+    function savePeople() {
+      try { localStorage.setItem(KEYS.PEOPLE, JSON.stringify(state.people)); } catch {}
+    }
+
+    function saveChecklist() {
+      try { localStorage.setItem(KEYS.CHECKLIST, JSON.stringify(state.checklist)); } catch {}
+    }
+
+    function dismissMysteryBanner() {
+      document.getElementById('mystery-banner').classList.add('hidden');
+      try { localStorage.setItem(KEYS.BANNER, 'dismissed'); } catch {}
+    }
+
+    // =========================================================================
+    // 3. HELPERS & METADATA
+    // =========================================================================
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getStatusMeta(status) {
+      if (status === 'geni_verify') {
+        return { label: 'הצלבת Geni – לאימות', badge: 'bg-amber-50 text-amber-800 border-amber-300' };
+      }
+      return { label: 'מאומת במקורות', badge: 'bg-oliveSoft text-oliveAbramson border-oliveAbramson/30' };
+    }
+
+    function getBranchMeta(branch) {
+      switch (branch) {
+        case 'direct':
+          return { label: 'ציר ישיר', pill: 'bg-navySoft text-navyDirect border-navyDirect/20', stripe: 'border-r-4 border-r-navyDirect' };
+        case 'petroff':
+          return { label: 'ענף פטרוף', pill: 'bg-wineSoft text-winePetroff border-winePetroff/25', stripe: 'border-r-4 border-r-winePetroff' };
+        case 'abramson':
+          return { label: 'ענף אברמסון', pill: 'bg-oliveSoft text-oliveAbramson border-oliveAbramson/25', stripe: 'border-r-4 border-r-oliveAbramson' };
+        case 'tarshish':
+          return { label: 'ענף תרשיש מקלם', pill: 'bg-goldSoft text-goldTarshish border-goldTarshish/35', stripe: 'border-r-4 border-r-goldTarshish' };
+        case 'novardok':
+          return { label: 'זיו-הורוביץ / נובהרדוק', pill: 'bg-indigoSoft text-indigoNovardok border-indigoNovardok/30', stripe: 'border-r-4 border-r-indigoNovardok' };
+        default:
+          return { label: 'ענף משפחתי', pill: 'bg-slate-100 text-slate-700 border-slate-200', stripe: 'border-r-4 border-r-slate-400' };
+      }
+    }
+
+    function showToast(msg, type = 'ok') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = `${type === 'err' ? 'bg-winePetroff' : 'bg-navyDirect'} text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
+      el.textContent = msg;
+      root.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function updateStats() {
+      const total = state.people.length;
+      const verified = state.people.filter(p => p.status === 'verified').length;
+      const geni = state.people.filter(p => p.status === 'geni_verify').length;
+
+      document.getElementById('stat-total').innerHTML = `<span class="w-2 h-2 rounded-full bg-goldTarshish"></span><span>${total} דמויות בעץ</span>`;
+      document.getElementById('stat-verified').innerHTML = `<span class="w-2 h-2 rounded-full bg-oliveAbramson"></span><span>${verified} מאומת במקורות</span>`;
+      document.getElementById('stat-geni').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${geni} הצלבת Geni – לאימות</span>`;
+
+      const done = state.checklist.filter(c => c.done).length;
+      document.getElementById('checklist-tab-badge').textContent = `${done}/${state.checklist.length}`;
+    }
+
+    // =========================================================================
+    // 4. TABS & CONTROLS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['tree', 'table', 'checklist'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer bg-navyDirect text-white shadow-sm flex items-center gap-2';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap cursor-pointer text-slate-600 hover:bg-parchmentSoft hover:text-navyDirect flex items-center gap-2';
+        }
+      });
+      if (tab === 'tree') renderTree();
+      if (tab === 'table') renderTable();
+      if (tab === 'checklist') renderChecklist();
+    }
+
+    function toggleDirection() {
+      state.direction = state.direction === 'asc' ? 'desc' : 'asc';
+      document.getElementById('direction-label').textContent =
+        state.direction === 'asc' ? 'מהדור הנוכחי למעלה (1 → 6)' : 'מהקדומים למטה (6 → 1)';
+      renderTree();
+    }
+
+    function toggleSiblings() {
+      state.showSiblings = !state.showSiblings;
+      syncSiblingsButton();
+      renderTree();
+    }
+
+    function syncSiblingsButton() {
+      const btn = document.getElementById('btn-siblings');
+      btn.className = `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer ${
+        state.showSiblings
+          ? 'bg-indigoSoft text-indigoNovardok border-indigoNovardok/30'
+          : 'bg-white text-slate-600 border-warmBorder hover:bg-parchmentSoft'
+      }`;
+      document.getElementById('siblings-label').textContent = state.showSiblings
+        ? 'מציג אחים וענפי צד'
+        : 'הצג אחים וענפי צד';
+    }
+
+    function setBranchFilter(branch) {
+      state.branchFilter = branch;
+      document.querySelectorAll('.branch-pill').forEach(btn => {
+        if (btn.dataset.branch === branch) {
+          btn.className = 'branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-navyDirect text-white border-navyDirect';
+        } else {
+          btn.className = 'branch-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-white text-slate-600 border-warmBorder hover:bg-parchmentSoft';
+        }
+      });
+      renderTree();
+    }
+
+    // =========================================================================
+    // 5. TREE RENDERING
+    // =========================================================================
+    function renderCard(p) {
+      const st = getStatusMeta(p.status);
+      const br = getBranchMeta(p.branch);
+      const hasSiblings = Array.isArray(p.siblings) && p.siblings.length > 0;
+
+      let siblingsHtml = '';
+      if (state.showSiblings && hasSiblings && !p.isSideBranch) {
+        siblingsHtml = `
+          <div class="mt-3 pt-2.5 border-t border-warmBorder/80 bg-parchment/90 -mx-4 -mb-4 px-4 py-3 rounded-b-2xl" onclick="event.stopPropagation()">
+            <div class="text-[11px] font-bold text-slate-600 mb-1.5">👥 אחים ואחיות (${p.siblings.length}):</div>
+            <ul class="space-y-1 text-xs text-slate-700">
+              ${p.siblings.map(s => `
+                <li class="flex items-start justify-between gap-2 bg-white/90 border border-warmBorder/70 rounded-lg px-2.5 py-1.5">
+                  <div>
+                    <span class="font-semibold text-navyDirect">${esc(s.name)}</span>
+                    ${s.details ? `<span class="text-slate-600"> — ${esc(s.details)}</span>` : ''}
+                  </div>
+                  ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="text-goldTarshish hover:underline text-[11px] shrink-0">מקור ↗</a>` : ''}
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      return `
+        <article onclick="openDrawer('${p.id}')" class="bg-white border border-warmBorder ${br.stripe} ${p.isSideBranch ? 'ring-1 ring-indigoNovardok/25 bg-indigoSoft/25' : ''} rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-goldTarshish transition cursor-pointer flex flex-col justify-between group">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${br.pill}">
+                ${p.isSideBranch ? '★ קשר היסטורי • ' : ''}${br.label}
+              </span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${st.badge}">
+                ${st.label}
+              </span>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold text-navyDirect group-hover:text-goldTarshish transition leading-snug">
+              ${esc(p.name)}
+            </h3>
+            ${p.englishName ? `<div class="text-[11px] text-slate-400 font-medium mt-0.5" dir="ltr" style="text-align:right">${esc(p.englishName)}</div>` : ''}
+
+            <div class="mt-2 space-y-1 text-xs text-slate-600">
+              ${p.years ? `<div class="flex items-start gap-1.5"><span>📅</span><span>${esc(p.years)}</span></div>` : ''}
+              ${p.location ? `<div class="flex items-start gap-1.5"><span>📍</span><span>${esc(p.location)}</span></div>` : ''}
+              ${p.spouse ? `<div class="flex items-start gap-1.5"><span>💍</span><span class="line-clamp-1">${esc(p.spouse)}</span></div>` : ''}
+            </div>
+
+            ${p.books && p.books.length ? `
+              <div class="mt-2.5 flex flex-wrap gap-1">
+                ${p.books.slice(0, 2).map(b => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-goldSoft text-goldTarshish border border-goldTarshish/30 font-medium line-clamp-1">📖 ${esc(b)}</span>`).join('')}
+                ${p.books.length > 2 ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-parchmentSoft text-slate-600">+${p.books.length - 2}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-warmBorder/60 flex items-center justify-between text-xs">
+            <span class="text-goldTarshish font-semibold group-hover:underline">פרטים ומקורות ←</span>
+            ${p.sources && p.sources.length ? `<span class="text-[11px] text-slate-400">🔗 ${p.sources.length} מקורות</span>` : ''}
+          </div>
+
+          ${siblingsHtml}
+        </article>
+      `;
+    }
+
+    function renderCoupleRow(coupleArr) {
+      if (coupleArr.length !== 2) {
+        return `<div class="grid grid-cols-1 gap-4">${coupleArr.map(renderCard).join('')}</div>`;
+      }
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-3">
+          ${renderCard(coupleArr[0])}
+          <div class="flex justify-center md:pt-12">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-goldTarshish/40 text-xs font-bold text-goldTarshish shadow-xs">
+              <span>💍</span><span>↔</span>
+            </span>
+          </div>
+          ${renderCard(coupleArr[1])}
+        </div>
+      `;
+    }
+
+    function renderGenerationBlock(gen, members) {
+      // Group by coupleGroup
+      const couples = {};
+      const singles = [];
+      members.forEach(m => {
+        if (m.coupleGroup) {
+          if (!couples[m.coupleGroup]) couples[m.coupleGroup] = [];
+          couples[m.coupleGroup].push(m);
+        } else {
+          singles.push(m);
+        }
+      });
+
+      const coupleKeys = Object.keys(couples);
+      let html = '';
+
+      if (coupleKeys.length === 1) {
+        html += `<div class="max-w-5xl mx-auto">${renderCoupleRow(couples[coupleKeys[0]])}</div>`;
+      } else if (coupleKeys.length >= 2) {
+        html += `<div class="grid grid-cols-1 xl:grid-cols-2 gap-6 max-w-7xl mx-auto">`;
+        coupleKeys.forEach(k => {
+          html += `<div class="bg-parchmentSoft/45 border border-warmBorder/80 rounded-3xl p-3.5 sm:p-4">${renderCoupleRow(couples[k])}</div>`;
+        });
+        html += `</div>`;
+      }
+
+      if (singles.length > 0) {
+        const cls = singles.length === 1
+          ? 'grid-cols-1 max-w-lg mx-auto'
+          : 'grid-cols-1 md:grid-cols-2 max-w-5xl mx-auto';
+        html += `<div class="grid ${cls} gap-4 ${coupleKeys.length ? 'mt-4' : ''}">${singles.map(renderCard).join('')}</div>`;
+      }
+
+      return html;
+    }
+
+    function renderTree() {
+      const q = (document.getElementById('tree-search')?.value || '').trim().toLowerCase();
+
+      const filtered = state.people.filter(p => {
+        if (!state.showSiblings && p.isSideBranch) return false;
+        if (state.branchFilter !== 'all' && p.branch !== state.branchFilter) return false;
+        if (!q) return true;
+        const hay = [
+          p.name, p.englishName, p.years, p.location, p.spouse, p.relations, p.bio,
+          ...(p.books || []),
+          ...(p.siblings || []).map(s => `${s.name} ${s.details || ''}`)
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const canvas = document.getElementById('tree-canvas');
+      if (filtered.length === 0) {
+        canvas.innerHTML = `
+          <div class="bg-white border border-warmBorder rounded-2xl p-10 text-center text-slate-500 max-w-lg mx-auto">
+            <div class="text-3xl mb-2">🔍</div>
+            <p class="font-semibold text-navyDirect">לא נמצאו דמויות התואמות לחיפוש או לסינון.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const genMap = {};
+      filtered.forEach(p => {
+        const g = Number(p.generation);
+        if (!genMap[g]) genMap[g] = [];
+        genMap[g].push(p);
+      });
+
+      const gens = Object.keys(genMap).map(Number).sort((a, b) =>
+        state.direction === 'asc' ? a - b : b - a
+      );
+
+      const genTitles = {
+        1: 'הדור הנוכחי',
+        2: 'דור האם (אורה לבית פטרוף)',
+        3: 'דור הסבים — פטרוף ↔ אברמסון',
+        4: 'דור הסבים-רבים — פטרוף (טורונטו) ואברמסון–תרשיש',
+        5: 'דור הסבים-רבים-רבים — פיוטרקובסקי, ר\' זליג תרשיש מקלם ובית נובהרדוק',
+        6: 'קובנה וקורטוביאן — הורי ר\' זליג תרשיש והורי הסבא מנובהרדוק'
+      };
+
+      let html = '<div class="space-y-2">';
+      gens.forEach((g, idx) => {
+        const sub = genTitles[g] ? ` • ${genTitles[g]}` : '';
+        html += `
+          <div>
+            <div class="flex justify-center mb-3.5">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navyDirect text-white text-xs font-bold shadow-sm">
+                <span>דור ${g}</span>
+                ${sub ? `<span class="text-goldSoft font-normal">${sub}</span>` : ''}
+              </div>
+            </div>
+            ${renderGenerationBlock(g, genMap[g])}
+            ${idx < gens.length - 1 ? `<div class="flex justify-center py-2.5"><div class="tree-connector-v h-8 rounded-full"></div></div>` : ''}
+          </div>
+        `;
+      });
+      html += '</div>';
+      canvas.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. TAB 2: GENERATIONS & SOURCES TABLE
+    // =========================================================================
+    function renderTable() {
+      const q = (document.getElementById('table-search')?.value || '').trim().toLowerCase();
+      const rows = state.people
+        .filter(p => !q || [
+          p.name, p.englishName, p.years, p.location, p.relations, p.bio,
+          getBranchMeta(p.branch).label, getStatusMeta(p.status).label
+        ].join(' ').toLowerCase().includes(q))
+        .sort((a, b) => a.generation - b.generation);
+
+      document.getElementById('table-count').textContent = `מציג ${rows.length} מתוך ${state.people.length} דמויות`;
+
+      document.getElementById('table-body').innerHTML = rows.map(p => {
+        const st = getStatusMeta(p.status);
+        const br = getBranchMeta(p.branch);
+        const srcHtml = (p.sources && p.sources.length)
+          ? `<div class="flex flex-wrap gap-1.5">${p.sources.map(s =>
+              `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-parchmentSoft hover:bg-goldSoft text-navyDirect hover:text-goldTarshish border border-warmBorder text-[11px] font-medium transition">${esc(s.title.split('—')[0].trim())} ↗</a>`
+            ).join('')}</div>`
+          : '<span class="text-xs text-slate-400">מידע משפחתי</span>';
+
+        return `
+          <tr onclick="openDrawer('${p.id}')" class="hover:bg-parchment/90 cursor-pointer transition align-top">
+            <td class="px-4 py-3 font-bold text-navyDirect whitespace-nowrap">דור ${p.generation}</td>
+            <td class="px-4 py-3">
+              <div class="font-bold text-navyDirect">${esc(p.name)}</div>
+              ${p.englishName ? `<div class="text-[11px] text-slate-400">${esc(p.englishName)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${br.pill}">${br.label}</span>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600 max-w-xs">
+              <div>${esc(p.years || '—')}</div>
+              ${p.location ? `<div class="text-slate-400 mt-0.5">${esc(p.location)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${st.badge}">${st.label}</span>
+            </td>
+            <td class="px-4 py-3">${srcHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. TAB 3: CHECKLIST
+    // =========================================================================
+    function toggleChecklist(id) {
+      const item = state.checklist.find(c => c.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveChecklist();
+        updateStats();
+        renderChecklist();
+      }
+    }
+
+    function updateChecklistNote(id, val) {
+      const item = state.checklist.find(c => c.id === id);
+      if (item) {
+        item.note = val;
+        saveChecklist();
+      }
+    }
+
+    function renderChecklist() {
+      const done = state.checklist.filter(c => c.done).length;
+      const total = state.checklist.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('checklist-summary').textContent = `${done} מתוך ${total} הושלמו (${pct}%)`;
+      document.getElementById('checklist-bar').style.width = `${pct}%`;
+
+      document.getElementById('checklist-list').innerHTML = state.checklist.map(item => `
+        <div class="p-4 rounded-2xl border ${item.done ? 'bg-oliveSoft/55 border-oliveAbramson/30' : 'bg-parchment border-warmBorder'} transition space-y-2.5">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist('${item.id}')" class="mt-1 w-4 h-4 rounded text-oliveAbramson cursor-pointer shrink-0" />
+            <div>
+              <div class="text-sm font-bold ${item.done ? 'line-through text-slate-400' : 'text-navyDirect'}">${esc(item.title)}</div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${esc(item.guidance)}</p>
+            </div>
+          </label>
+          <div class="pr-7">
+            <input
+              type="text"
+              value="${esc(item.note || '')}"
+              oninput="updateChecklistNote('${item.id}', this.value)"
+              placeholder="הוסף תאריך, שם או הערה לבדיקה (נשמר אוטומטית)..."
+              class="w-full px-3 py-1.5 rounded-xl border border-warmBorder bg-white text-xs text-navyDirect focus:outline-none focus:ring-2 focus:ring-goldTarshish/30"
+            />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. SIDE DRAWER (DETAILS, EDIT & SOURCES)
+    // =========================================================================
+    function openDrawer(id) {
+      state.selectedId = id;
+      state.editMode = false;
+      state.confirmDeleteId = null;
+      renderDrawer();
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      const d = document.getElementById('side-drawer');
+      d.classList.remove('closed');
+      d.classList.add('open');
+    }
+
+    function closeDrawer() {
+      const d = document.getElementById('side-drawer');
+      d.classList.remove('open');
+      d.classList.add('closed');
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      state.selectedId = null;
+      state.editMode = false;
+      state.confirmDeleteId = null;
+    }
+
+    function toggleEditMode() {
+      state.editMode = !state.editMode;
+      state.confirmDeleteId = null;
+      renderDrawer();
+    }
+
+    function renderDrawer() {
+      const p = state.people.find(x => x.id === state.selectedId);
+      if (!p) return;
+
+      const st = getStatusMeta(p.status);
+      const br = getBranchMeta(p.branch);
+
+      document.getElementById('drawer-gen-pill').textContent = `דור ${p.generation}`;
+      const bp = document.getElementById('drawer-branch-pill');
+      bp.textContent = br.label;
+      bp.className = `text-xs font-semibold px-2.5 py-1 rounded-full border ${br.pill}`;
+      document.getElementById('drawer-edit-btn').textContent = state.editMode ? '👁️ חזרה לתצוגה' : '✏️ ערוך פרטים';
+
+      const body = document.getElementById('drawer-body');
+
+      if (!state.editMode) {
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="inline-block text-xs font-medium px-2.5 py-0.5 rounded-full border mb-2 ${st.badge}">${st.label}</span>
+              <h2 class="text-2xl font-black text-navyDirect leading-snug">${esc(p.name)}</h2>
+              ${p.englishName ? `<p class="text-sm text-slate-500 mt-0.5">${esc(p.englishName)}</p>` : ''}
+            </div>
+
+            <div class="bg-parchment border border-warmBorder rounded-2xl p-4 space-y-2.5 text-sm">
+              ${p.years ? `<div class="flex gap-2"><span class="font-semibold text-navyDirect shrink-0">📅 שנים:</span><span>${esc(p.years)}</span></div>` : ''}
+              ${p.location ? `<div class="flex gap-2"><span class="font-semibold text-navyDirect shrink-0">📍 מקומות:</span><span>${esc(p.location)}</span></div>` : ''}
+              ${p.spouse ? `<div class="flex gap-2"><span class="font-semibold text-navyDirect shrink-0">💍 בן/בת זוג:</span><span>${esc(p.spouse)}</span></div>` : ''}
+              ${p.relations ? `<div class="flex gap-2"><span class="font-semibold text-navyDirect shrink-0">👤 קשרים:</span><span>${esc(p.relations)}</span></div>` : ''}
+            </div>
+
+            ${p.books && p.books.length ? `
+              <div>
+                <h4 class="text-sm font-bold text-navyDirect mb-2">📖 ספרים וחיבורים</h4>
+                <ul class="space-y-1.5">
+                  ${p.books.map(b => `<li class="px-3 py-2 rounded-xl bg-goldSoft/70 border border-goldTarshish/25 text-xs font-semibold text-navyDirect">${esc(b)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
+            ${p.bio ? `
+              <div>
+                <h4 class="text-sm font-bold text-navyDirect mb-1.5">📝 ביוגרפיה וממצאים</h4>
+                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-white border border-warmBorder rounded-xl p-3.5">${esc(p.bio)}</div>
+              </div>
+            ` : ''}
+
+            ${p.children && p.children.length ? `
+              <div>
+                <h4 class="text-sm font-bold text-navyDirect mb-1.5">🌱 ילדים</h4>
+                <ul class="space-y-1 text-sm text-slate-700 bg-parchment border border-warmBorder rounded-xl p-3">
+                  ${p.children.map(c => `<li>• ${esc(c)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
+            ${p.siblings && p.siblings.length ? `
+              <div>
+                <h4 class="text-sm font-bold text-navyDirect mb-2">👥 אחים ואחיות (${p.siblings.length})</h4>
+                <ul class="space-y-2 text-sm text-slate-700">
+                  ${p.siblings.map(s => `
+                    <li class="p-3 rounded-xl bg-parchment border border-warmBorder">
+                      <div class="font-semibold text-navyDirect flex items-center justify-between gap-2">
+                        <span>${esc(s.name)}</span>
+                        ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-goldTarshish hover:underline shrink-0">מקור ↗</a>` : ''}
+                      </div>
+                      ${s.details ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed">${esc(s.details)}</p>` : ''}
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
+            ${p.sources && p.sources.length ? `
+              <div>
+                <h4 class="text-sm font-bold text-navyDirect mb-2">🔗 מקורות וקישורים ישירים</h4>
+                <div class="space-y-2">
+                  ${p.sources.map(s => `
+                    <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-navySoft/70 hover:bg-navySoft border border-navyDirect/15 text-sm font-medium text-navyDirect hover:text-goldTarshish transition">
+                      <span>${esc(s.title)}</span>
+                      <span class="shrink-0 text-goldTarshish">↗</span>
+                    </a>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="pt-4 border-t border-warmBorder flex flex-wrap items-center justify-between gap-2">
+              <button onclick="toggleEditMode()" class="px-4 py-2 rounded-xl bg-navyDirect hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer">
+                ✏️ ערוך פרטים
+              </button>
+              ${p.isCustom ? (
+                state.confirmDeleteId === p.id
+                  ? `<div class="flex items-center gap-2">
+                       <span class="text-xs text-winePetroff font-semibold">למחוק?</span>
+                       <button onclick="deletePerson('${p.id}')" class="px-3 py-1.5 rounded-lg bg-winePetroff text-white text-xs font-bold cursor-pointer">כן, מחק</button>
+                       <button onclick="cancelDelete()" class="px-3 py-1.5 rounded-lg border border-warmBorder text-xs cursor-pointer">ביטול</button>
+                     </div>`
+                  : `<button onclick="askDelete('${p.id}')" class="px-3.5 py-2 rounded-xl bg-wineSoft text-winePetroff border border-winePetroff/25 text-xs font-semibold cursor-pointer">🗑️ מחק</button>`
+              ) : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        const sources = p.sources || [];
+        body.innerHTML = `
+          <form onsubmit="saveEdits(event, '${p.id}')" class="space-y-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-navyDirect mb-1">שם בעברית *</label>
+                <input type="text" id="e-name" required value="${esc(p.name)}" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-navyDirect mb-1">שם באנגלית</label>
+                <input type="text" id="e-en" value="${esc(p.englishName || '')}" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-navyDirect mb-1">דור</label>
+                <input type="number" id="e-gen" min="1" max="8" value="${p.generation}" class="w-full px-3 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-navyDirect mb-1">ענף</label>
+                <select id="e-branch" class="w-full px-3 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white">
+                  <option value="direct" ${p.branch === 'direct' ? 'selected' : ''}>ציר ישיר</option>
+                  <option value="petroff" ${p.branch === 'petroff' ? 'selected' : ''}>פטרוף</option>
+                  <option value="abramson" ${p.branch === 'abramson' ? 'selected' : ''}>אברמסון</option>
+                  <option value="tarshish" ${p.branch === 'tarshish' ? 'selected' : ''}>תרשיש מקלם</option>
+                  <option value="novardok" ${p.branch === 'novardok' ? 'selected' : ''}>זיו-הורוביץ / נובהרדוק</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-navyDirect mb-1">סטטוס</label>
+                <select id="e-status" class="w-full px-3 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white">
+                  <option value="verified" ${p.status === 'verified' ? 'selected' : ''}>מאומת במקורות</option>
+                  <option value="geni_verify" ${p.status === 'geni_verify' ? 'selected' : ''}>הצלבת Geni – לאימות</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-navyDirect mb-1">שנים</label>
+                <input type="text" id="e-years" value="${esc(p.years || '')}" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-navyDirect mb-1">מקום</label>
+                <input type="text" id="e-location" value="${esc(p.location || '')}" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-navyDirect mb-1">בן/בת זוג</label>
+              <input type="text" id="e-spouse" value="${esc(p.spouse || '')}" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-navyDirect mb-1">ביוגרפיה והערות</label>
+              <textarea id="e-bio" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-warmBorder bg-parchment focus:bg-white">${esc(p.bio || '')}</textarea>
+            </div>
+
+            <div class="bg-parchment border border-warmBorder rounded-xl p-3.5 space-y-2.5">
+              <div class="text-xs font-bold text-navyDirect">🔗 ניהול קישורי מקורות</div>
+              <div class="space-y-1.5">
+                ${sources.map((s, i) => `
+                  <div class="flex items-center justify-between gap-2 bg-white border border-warmBorder rounded-lg px-2.5 py-1.5 text-xs">
+                    <span class="truncate">${esc(s.title)}</span>
+                    <button type="button" onclick="removeSource('${p.id}', ${i})" class="text-winePetroff font-bold cursor-pointer">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" id="new-s-title" placeholder="כותרת המקור" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs" />
+                <input type="url" id="new-s-url" placeholder="קישור URL" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs" />
+              </div>
+              <button type="button" onclick="addSource('${p.id}')" class="px-3 py-1.5 rounded-lg bg-goldSoft text-goldTarshish text-xs font-semibold hover:bg-goldTarshish hover:text-white transition cursor-pointer">
+                + הוסף מקור
+              </button>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-warmBorder">
+              <button type="button" onclick="toggleEditMode()" class="px-4 py-2 rounded-xl border border-warmBorder text-slate-600 hover:bg-parchmentSoft font-medium cursor-pointer">ביטול</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-navyDirect hover:bg-slate-800 text-white font-semibold shadow-sm cursor-pointer">שמור שינויים</button>
+            </div>
+          </form>
+        `;
+      }
+    }
+
+    function addSource(id) {
+      const p = state.people.find(x => x.id === id);
+      if (!p) return;
+      const title = document.getElementById('new-s-title').value.trim();
+      const url = document.getElementById('new-s-url').value.trim();
+      if (!url) return;
+      if (!p.sources) p.sources = [];
+      p.sources.push({ title: title || url, url });
+      savePeople();
+      renderDrawer();
+      showToast('המקור נוסף');
+    }
+
+    function removeSource(id, idx) {
+      const p = state.people.find(x => x.id === id);
+      if (!p || !p.sources) return;
+      p.sources.splice(idx, 1);
+      savePeople();
+      renderDrawer();
+    }
+
+    function saveEdits(e, id) {
+      e.preventDefault();
+      const p = state.people.find(x => x.id === id);
+      if (!p) return;
+      p.name = document.getElementById('e-name').value.trim();
+      p.englishName = document.getElementById('e-en').value.trim();
+      p.generation = parseInt(document.getElementById('e-gen').value, 10) || 1;
+      p.branch = document.getElementById('e-branch').value;
+      p.status = document.getElementById('e-status').value;
+      p.years = document.getElementById('e-years').value.trim();
+      p.location = document.getElementById('e-location').value.trim();
+      p.spouse = document.getElementById('e-spouse').value.trim();
+      p.bio = document.getElementById('e-bio').value.trim();
+
+      savePeople();
+      updateStats();
+      state.editMode = false;
+      renderDrawer();
+      switchTab(state.activeTab);
+      showToast('השינויים נשמרו בהצלחה');
+    }
+
+    function askDelete(id) { state.confirmDeleteId = id; renderDrawer(); }
+    function cancelDelete() { state.confirmDeleteId = null; renderDrawer(); }
+    function deletePerson(id) {
+      state.people = state.people.filter(p => p.id !== id);
+      savePeople();
+      updateStats();
+      closeDrawer();
+      switchTab(state.activeTab);
+      showToast('הרשומה נמחקה');
+    }
+
+    // =========================================================================
+    // 9. MODALS
+    // =========================================================================
+    function openAddModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+      document.getElementById('add-name').focus();
+    }
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+      document.getElementById('add-form').reset();
+    }
+
+    function handleAddMember(e) {
+      e.preventDefault();
+      const name = document.getElementById('add-name').value.trim();
+      if (!name) return;
+
+      state.people.push({
+        id: 'custom-' + Date.now(),
+        generation: parseInt(document.getElementById('add-gen').value, 10) || 4,
+        branch: document.getElementById('add-branch').value,
+        name,
+        englishName: document.getElementById('add-en').value.trim(),
+        status: document.getElementById('add-status').value,
+        years: document.getElementById('add-years').value.trim(),
+        location: document.getElementById('add-location').value.trim(),
+        spouse: '',
+        relations: document.getElementById('add-relations').value.trim(),
+        books: [],
+        bio: document.getElementById('add-bio').value.trim(),
+        siblings: [],
+        children: [],
+        coupleGroup: '',
+        isSideBranch: false,
+        isCustom: true,
+        sources: []
+      });
+
+      savePeople();
+      updateStats();
+      closeAddModal();
+      switchTab(state.activeTab);
+      showToast(`"${name}" נוסף בהצלחה לעץ`);
+    }
+
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+
+    function confirmReset() {
+      state.people = structuredClone(INITIAL_PEOPLE);
+      state.checklist = structuredClone(INITIAL_CHECKLIST);
+      savePeople();
+      saveChecklist();
+      try { localStorage.removeItem(KEYS.BANNER); } catch {}
+      document.getElementById('mystery-banner').classList.remove('hidden');
+      updateStats();
+      closeResetModal();
+      closeDrawer();
+      switchTab(state.activeTab);
+      showToast('הנתונים אופסו לגרסת המקור');
+    }
+
+    // =========================================================================
+    // 10. EXPORTS (MARKDOWN, JSON, PRINT) & IMPORT
+    // =========================================================================
+    function exportMarkdown() {
+      const sorted = [...state.people].sort((a, b) => a.generation - b.generation);
+      let md = `# עץ משפחת צד האם — פטרוף, אברמסון, תרשיש ונובהרדוק\n\n`;
+      md += `> הופק בתאריך ${new Date().toLocaleDateString('he-IL')}\n\n---\n\n`;
+
+      const gens = [...new Set(sorted.map(p => p.generation))].sort((a, b) => a - b);
+      gens.forEach(g => {
+        md += `## דור ${g}\n\n`;
+        sorted.filter(p => p.generation === g).forEach(p => {
+          md += `### ${p.name}${p.englishName ? ` (${p.englishName})` : ''}\n`;
+          md += `- **ענף:** ${getBranchMeta(p.branch).label} | **סטטוס:** ${getStatusMeta(p.status).label}\n`;
+          if (p.years) md += `- **שנים:** ${p.years}\n`;
+          if (p.location) md += `- **מקום:** ${p.location}\n`;
+          if (p.spouse) md += `- **בן/בת זוג:** ${p.spouse}\n`;
+          if (p.books && p.books.length) md += `- **ספרים וחיבורים:** ${p.books.join(' | ')}\n`;
+          if (p.bio) md += `- **ביוגרפיה:** ${p.bio.replace(/\n+/g, ' ')}\n`;
+          if (p.siblings && p.siblings.length) {
+            md += `- **אחים ואחיות:**\n`;
+            p.siblings.forEach(s => {
+              md += `  - **${s.name}**${s.details ? `: ${s.details}` : ''}${s.url ? ` ([מקור](${s.url}))` : ''}\n`;
+            });
+          }
+          if (p.sources && p.sources.length) {
+            md += `- **מקורות:**\n`;
+            p.sources.forEach(s => { md += `  - [${s.title}](${s.url})\n`; });
+          }
+          md += `\n`;
+        });
+      });
+
+      md += `---\n\n## צ'קליסט אימות משפחתי\n\n`;
+      state.checklist.forEach(c => {
+        md += `- [${c.done ? 'x' : ' '}] **${c.title}** — ${c.guidance}${c.note ? ` *(הערה: ${c.note})*` : ''}\n`;
+      });
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'maternal-tree-petroff-tarshish.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('מסמך Markdown הורד בהצלחה');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), people: state.people, checklist: state.checklist }, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'maternal-tree-petroff-tarshish.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('גיבוי JSON הורד בהצלחה');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.people)) { state.people = data.people; savePeople(); }
+          if (Array.isArray(data.checklist)) { state.checklist = data.checklist; saveChecklist(); }
+          updateStats();
+          switchTab(state.activeTab);
+          showToast('הגיבוי שוחזר בהצלחה');
+        } catch {
+          showToast('קובץ JSON לא תקין', 'err');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function printReport() {
+      const sorted = [...state.people].sort((a, b) => a.generation - b.generation);
+      let html = `
+        <div class="border-b-2 border-slate-800 pb-3 mb-5">
+          <h1 class="text-2xl font-black">עץ משפחת צד האם — פטרוף, אברמסון, תרשיש ונובהרדוק</h1>
+          <p class="text-xs text-slate-600 mt-1">הופק בתאריך ${new Date().toLocaleDateString('he-IL')}</p>
+        </div>
+      `;
+      sorted.forEach(p => {
+        html += `
+          <div class="print-card border border-slate-300 rounded-lg p-3 mb-2.5">
+            <div class="flex justify-between text-xs text-slate-600 mb-1">
+              <span><strong>דור ${p.generation}</strong> | ${getBranchMeta(p.branch).label}</span>
+              <span>${getStatusMeta(p.status).label}</span>
+            </div>
+            <h2 class="text-base font-bold">${esc(p.name)} ${p.englishName ? `(${esc(p.englishName)})` : ''}</h2>
+            ${p.years ? `<div class="text-xs"><strong>שנים:</strong> ${esc(p.years)}</div>` : ''}
+            ${p.location ? `<div class="text-xs"><strong>מקום:</strong> ${esc(p.location)}</div>` : ''}
+            ${p.spouse ? `<div class="text-xs"><strong>בן/בת זוג:</strong> ${esc(p.spouse)}</div>` : ''}
+            ${p.bio ? `<div class="text-xs mt-1 whitespace-pre-line"><strong>ביוגרפיה:</strong> ${esc(p.bio)}</div>` : ''}
+            ${p.sources && p.sources.length ? `<div class="text-xs mt-1"><strong>מקורות:</strong> ${p.sources.map(s => `${esc(s.title)} (${esc(s.url)})`).join(' | ')}</div>` : ''}
+          </div>
+        `;
+      });
+      document.getElementById('print-report').innerHTML = html;
+      window.print();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeAddModal();
+        closeResetModal();
+      }
+    });
+
+    // =========================================================================
+    // 11. INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStats();
+      syncSiblingsButton();
+      setBranchFilter('all');
+      switchTab('tree');
+    });
+  </script>
+</body>
+</html>
